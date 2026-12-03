@@ -1,6 +1,6 @@
 // ตัวแปรสำหรับเก็บสถานะ (วางไว้ก่อนเข้าลูป while หลักของโปรแกรม)
 static char accessKey[64] = "";
-static float timeLeft = 86397.0f; // 23:59:57 วินาที
+static float timeLeft = 86397.0f; // 23:59:59 วินาที
 static std::string statusMsg = "AWAITING AUTHENTICATION";
 
 // --- ส่วนแสดงผล UI (วางไว้ในลูปการวาดเฟรมของ ImGui) ---
@@ -63,7 +63,7 @@ if (ImGui::Begin("SECURITY ALERT SIMULATION (SAFE MODE)", nullptr, ImGuiWindowFl
     ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.30f, 0.85f, 0.45f, 1.0f));
     ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.0f, 0.0f, 0.0f, 1.0f));
     if (ImGui::Button("AUTHENTICATE", ImVec2(130, 0))) {
-        if (std::string(accessKey) == "1234") {
+        if (std::string(accessKey) == "9895") {
             exit(0); // ปลดล็อกและปิดโปรแกรมทันที
         } else {
             statusMsg = "INVALID KEY - TRY '1234'";
