@@ -1,1 +1,64 @@
+#include <iostream>
+#include <string>
+#include <cstring>
+#include <unistd.h>
+#include <sys/socket.h>
+#include <netinet/in.h>
+
+int main() {
+    int server_fd = socket(AF_INET, SOCK_STREAM, 0);
+    if (server_fd < 0) {
+        std::cerr << "สร้าง socket ไม่สำเร็จ\n";
+        return 1;
+    }
+
+    int opt = 1;
+    setsockopt(server_fd, SOL_SOCKET, SO_REUSEADDR, &opt, sizeof(opt));
+
+    sockaddr_in address{};
+    address.sin_family = AF_INET;
+    address.sin_addr.s_addr = INADDR_ANY;
+    address.sin_port = htons(8080);
+
+    if (bind(server_fd, (sockaddr*)&address, sizeof(address)) < 0) {
+        std::cerr << "Bind port ไม่สำเร็จ\n";
+        return 1;
+    }
+
+    listen(server_fd, 10);
+    std::cout << "เปิดเว็บเซิร์ฟเวอร์ที่ http://localhost:8080\n";
+
+    std::string html_body =
+        "<!DOCTYPE html>"
+        "<html lang='th'>"
+        "<head><meta charset='UTF-8'><title>เว็บจาก C++</title></head>"
+        "<body>"
+        "<h1>สวัสดีจากภาษา C++</h1>"
+        "<p>หน้าเว็บนี้ถูกส่งมาจากโค้ด C++ โดยตรง</p>"
+        "</body>"
+        "</html>";
+
+    std::string response =
+        "HTTP/1.1 200 OK\r\n"
+        "Content-Type: text/html; charset=UTF-8\r\n"
+        "Content-Length: " + std::to_string(html_body.size()) + "\r\n"
+        "Connection: close\r\n\r\n" +
+        html_body;
+
+    while (true) {
+        int client_fd = accept(server_fd, nullptr, nullptr);
+        if (client_fd < 0) continue;
+
+        char buffer[1024] = {0};
+        read(client_fd, buffer, sizeof(buffer) - 1);
+
+        send(client_fd, response.c_str(), response.size(), 0);
+        close(client_fd);
+    }
+
+    close(server_fd);
+    return 0;
+./server
+
+}
 
